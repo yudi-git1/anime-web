@@ -1,0 +1,96 @@
+
+body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+        }
+        body {
+    font-family: 'Poppins', sans-serif;
+}
+
+        .background-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: -1;
+            transform: translate(-50%, -50%);
+        }
+        .overlay {
+            position: relative;
+            z-index: 1;
+            color: white;
+            text-align: center;
+            height: 100%;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+        }
+        .logo {
+            margin-right: auto;
+        }
+        .navbar ul {
+            list-style-type: none;
+            padding: 0;
+            display: flex;
+        }
+        .navbar li {
+            margin: 0 25px;
+            font-family: Poppins;
+            font-weight: bold;
+            
+        }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+        }
+        h1 {
+            margin-top: 150px; /* Atur jarak h1 dari header */
+    
+        }
+
+
+
+.social-media-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 50px;
+    margin: 55px;
+}
+
+.social-icon {
+    background: none; /* Latar belakang transparan */
+    transition: transform 0.3s; /* Efek transisi saat hover */
+}
+
+.social-icon:hover {
+    transform: scale(1.05); /* Membesarkan kotak saat hover */
+}
+
+.social-icon img {
+    width: 200px; /* Ukuran ikon */
+    height: 200px; /* Ukuran ikon */
+}
+
+
+.footer {
+    text-align: center;
+    padding: 10px;
+    position: fixed; /* Menempel di bawah halaman */
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.footer p {
+    margin: 0;
+    font-size: 14px; /* Ukuran teks */
+}

@@ -1,0 +1,108 @@
+body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+        }
+        body {
+    font-family: 'Poppins', sans-serif;
+}
+
+        .background-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: -1;
+            transform: translate(-50%, -50%);
+        }
+        .overlay {
+            position: relative;
+            z-index: 1;
+            color: white;
+            text-align: center;
+            height: 100%;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+        }
+        .logo {
+            margin-right: auto;
+        }
+        .navbar ul {
+            list-style-type: none;
+            padding: 0;
+            display: flex;
+        }
+        .navbar li {
+            margin: 0 25px;
+            font-family: Poppins;
+            font-weight: bold;
+            
+        }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+        }
+      
+      .overlayh2 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* Mengatur agar item berada di kiri */
+    overflow: hidden; /* Menghilangkan scrollbar */
+    padding: 55px; /* Opsional: menambahkan padding */
+}
+
+h2 {
+    margin: 20px 0; /* Menghilangkan margin default */
+}
+
+.flex-container {
+    display: flex;
+    overflow-x: auto; /* Mengizinkan scroll horizontal */
+    margin-top: 20px; /* Jarak di atas kontainer flex */
+    white-space: nowrap; /* Mencegah item membungkus */
+}
+
+.item {
+    background-color: rgba (255, 255, 255, ); /* Warna latar belakang item */
+    border: 1px solid rgba(255, 255, 255, 0); /* Border transparan */
+    padding: 10px; /* Jarak di dalam item */
+    margin: 5px; /* Jarak antar item horizontal */
+    margin-bottom: 20px; /* Jarak antar item vertical */
+    flex: 0 0 auto; /* Item tidak tumbuh, tetap sesuai lebar konten */
+    min-width: 150px; /* Lebar minimum untuk setiap item */
+    min-height: 200px; /* Tinggi minimum untuk setiap item */
+    box-sizing: border-box; /* Memastikan padding dan border tidak menambah ukuran */
+    text-align: center; /* Memusatkan teks dan gambar */
+    transition: box-shadow 0.3s; /* Transisi untuk efek hover */
+    color: white;
+}
+
+.item:hover {
+    border: 1px solid rgba(255, 255, 255, 0.2); /* Border transparan saat hover */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); /* Efek blur saat hover */
+}
+
+
+.item img {
+    max-width: 100%; /* Memastikan gambar tidak melampaui lebar item */
+    height: auto; /* Mempertahankan rasio aspek gambar */
+    margin-bottom: 10px; /* Jarak antara gambar dan teks */
+}
+
+.item a {
+    text-decoration: none; /* Menghilangkan garis bawah */
+    color: white; /* Warna teks */
+    display: block; /* Memastikan area klik mencakup seluruh item */
+    height: 100%; /* Mengisi tinggi item */
+}
+
+
+

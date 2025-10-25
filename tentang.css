@@ -1,0 +1,67 @@
+body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+        }
+        body {
+    font-family: 'Poppins', sans-serif;
+}
+
+        .background-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: -1;
+            transform: translate(-50%, -50%);
+        }
+        .overlay {
+            position: relative;
+            z-index: 1;
+            color: white;
+            text-align: center;
+            height: 100%;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+        }
+        .logo {
+            margin-right: auto;
+        }
+        .navbar ul {
+            list-style-type: none;
+            padding: 0;
+            display: flex;
+        }
+        .navbar li {
+            margin: 0 25px;
+            font-family: Poppins;
+            font-weight: bold;
+            
+        }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+        }
+        
+        
+.footer {
+    text-align: center;
+    padding: 10px;
+    position: fixed; /* Menempel di bawah halaman */
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.footer p {
+    margin: 0;
+    font-size: 14px; /* Ukuran teks */
+}

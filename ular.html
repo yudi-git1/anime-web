@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Game Ular — Apple Snack</title>
+  <style>
+    :root{
+      --bg:#0f1724; /* dark navy */
+      --card:#0b1220;
+      --accent:#22c55e; /* green */
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(34,197,94,0.06), transparent 6%),
+                  linear-gradient(180deg,#031026 0%, #071126 100%);
+      color:#e6eef8; -webkit-font-smoothing:antialiased;
+      display:flex; align-items:center; justify-content:center; padding:24px;
+    }
+
+    .container{
+      width:100%; max-width:980px; display:grid; grid-template-columns: 1fr 360px; gap:24px;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px; padding:18px; box-shadow: 0 6px 30px rgba(2,6,23,0.6);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    .game-area{ display:flex; align-items:center; justify-content:center; padding:20px; }
+    canvas{ background: linear-gradient(180deg,#071226,#0a1630); border-radius:10px; box-shadow: inset 0 4px 20px rgba(0,0,0,0.6); }
+
+    .sidebar{ display:flex; flex-direction:column; gap:12px; }
+    h1{ font-size:20px; margin:0 0 4px 0; }
+    .meta{ color:var(--muted); font-size:13px; }
+
+    .score-box{ background:var(--glass); padding:12px; border-radius:10px; display:flex; align-items:center; justify-content:space-between; }
+    .score{ font-weight:700; font-size:20px; color:var(--accent);} 
+    .btn{ background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02)); border:1px solid rgba(255,255,255,0.04); color:inherit; padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:600; }
+    .btn.secondary{ background:transparent; border:1px dashed rgba(255,255,255,0.04);} 
+
+    .controls{ display:grid; grid-template-columns: repeat(3,1fr); gap:8px; }
+    .kbd{ background:rgba(255,255,255,0.03); padding:10px; border-radius:8px; text-align:center; font-weight:600; }
+    .hint{ font-size:13px; color:var(--muted); }
+
+    .footer{ margin-top:8px; font-size:13px; color:var(--muted); }
+
+    @media(max-width:880px){ .container{ grid-template-columns: 1fr; } .sidebar{ order:2 } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="game-area">
+        <canvas id="board" width="640" height="640"></canvas>
+      </div>
+    </div>
+
+    <aside class="card sidebar">
+      <div>
+        <h1>Game Ular — Apple Snack</h1>
+        <div class="meta">Kontrol: WASD atau Panah ←↑→↓ • Makan: apel (gambar)</div>
+      </div>
+
+      <div class="score-box" style="margin-top:12px">
+        <div>
+          <div style="font-size:12px;color:var(--muted)">Score</div>
+          <div class="score" id="score">0</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" id="startBtn">Start</button>
+          <button class="btn secondary" id="resetBtn">Reset</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="hint">Speed</div>
+        <input id="speedRange" type="range" min="4" max="20" value="8" />
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="hint">Grid size</div>
+        <select id="gridSize">
+          <option value="20">20 × 20</option>
+          <option value="25">25 × 25</option>
+          <option value="30">30 × 30</option>
+        </select>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="hint">Kontrol (on-screen)</div>
+        <div class="controls" aria-hidden>
+          <div></div>
+          <div class="kbd">↑</div>
+          <div></div>
+          <div class="kbd">←</div>
+          <div class="kbd">↓</div>
+          <div class="kbd">→</div>
+        </div>
+      </div>
+
+      <div class="footer">Tips: tekan Start lalu gunakan WASD atau panah. Ubah speed atau ukuran grid untuk tantangan.</div>
+    </aside>
+  </div>
+
+<script>
+// --- Game configuration ---
+let canvas = document.getElementById('board');
+let ctx = canvas.getContext('2d');
+let scoreEl = document.getElementById('score');
+let startBtn = document.getElementById('startBtn');
+let resetBtn = document.getElementById('resetBtn');
+let speedRange = document.getElementById('speedRange');
+let gridSizeSelect = document.getElementById('gridSize');
+
+let COLS = parseInt(gridSizeSelect.value);
+let ROWS = COLS;
+let cellSize = Math.floor(canvas.width / COLS);
+let speed = parseInt(speedRange.value); // frames per second-ish
+
+// apple svg string (simple, embedded). We'll encode before using.
+const appleSVG = `
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>
+  <g>
+    <ellipse cx='36' cy='34' rx='16' ry='18' fill='%23ef4444' stroke='%23000000' stroke-opacity='0.12'/>
+    <path d='M36 14c4-6 12-6 16-2 0 0 2 6-4 10-5 4-12 4-12 4s-2-6 0-12z' fill='%230b3a2b' opacity='0.14'/>
+    <path d='M27 14c-4-6-12-6-16-2 0 0-2 6 4 10 5 4 12 4 12 4s2-6 0-12z' fill='%230b3a2b' opacity='0.06'/>
+    <path d='M40 6c1 2 1 4 0 6-2 1-4 1-6 0 1-2 1-4 0-6 2 0 4 0 6 0z' fill='%2321a366'/>
+    <path d='M32 8c-1 1-1 3 0 4 1 1 3 1 4 0 1-1 1-3 0-4-1 0-3 0-4 0z' fill='%2321a366' opacity='0.9'/>
+  </g>
+</svg>`;
+
+let appleImg = new Image();
+appleImg.src = '/Textures/food.png' + encodeURIComponent(appleSVG);
+
+// --- Game state ---
+let snake = [];
+let dir = {x:1,y:0};
+let nextDir = {x:1,y:0};
+let apple = {x:0,y:0};
+let running = false;
+let tickInterval = null;
+let score = 0;
+
+function resetGame(){
+  COLS = parseInt(gridSizeSelect.value);
+  ROWS = COLS;
+  cellSize = Math.floor(canvas.width / COLS);
+  snake = [];
+  const startLen = Math.max(3, Math.floor(COLS/6));
+  for(let i=startLen-1;i>=0;i--){ snake.push({x:i+Math.floor(COLS/3), y:Math.floor(ROWS/2)}); }
+  dir = {x:1,y:0}; nextDir = {x:1,y:0};
+  placeApple();
+  score = 0; updateScore();
+}
+
+function placeApple(){
+  // choose random free cell
+  let free;
+  while(true){
+    const ax = Math.floor(Math.random()*COLS);
+    const ay = Math.floor(Math.random()*ROWS);
+    free = !snake.some(s=>s.x===ax && s.y===ay);
+    if(free){ apple.x=ax; apple.y=ay; break; }
+  }
+}
+
+function updateScore(){ scoreEl.textContent = score; }
+
+function gameTick(){
+  // update direction
+  if ((nextDir.x !== -dir.x || nextDir.y !== -dir.y)) dir = nextDir; // prevent reversing immediately
+
+  const head = { x: (snake[0].x + dir.x + COLS) % COLS, y: (snake[0].y + dir.y + ROWS) % ROWS };
+
+  // check collision with self
+  if (snake.some(seg=>seg.x===head.x && seg.y===head.y)){
+    // game over
+    running = false; clearInterval(tickInterval); startBtn.textContent='Start';
+    flashGameOver();
+    return;
+  }
+
+  snake.unshift(head);
+
+  // ate apple?
+  if(head.x===apple.x && head.y===apple.y){
+    score += 10; updateScore();
+    placeApple();
+  } else {
+    snake.pop();
+  }
+
+  draw();
+}
+
+function flashGameOver(){
+  // simple visual feedback
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.restore();
+}
+
+function drawGrid(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // subtle grid
+  ctx.lineWidth = 1;
+  for(let x=0;x<=COLS;x++){
+    ctx.beginPath(); ctx.moveTo(x*cellSize,0); ctx.lineTo(x*cellSize,canvas.height); ctx.strokeStyle='rgba(255,255,255,0.02)'; ctx.stroke();
+  }
+  for(let y=0;y<=ROWS;y++){
+    ctx.beginPath(); ctx.moveTo(0,y*cellSize); ctx.lineTo(canvas.width,y*cellSize); ctx.strokeStyle='rgba(255,255,255,0.02)'; ctx.stroke();
+  }
+}
+
+function draw(){
+  drawGrid();
+
+  // draw apple (use image if loaded)
+  if (appleImg.complete){
+    ctx.drawImage(appleImg, apple.x*cellSize + 4, apple.y*cellSize + 4, cellSize-8, cellSize-8);
+  } else {
+    // fallback: draw circle
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(apple.x*cellSize + cellSize/2, apple.y*cellSize + cellSize/2, cellSize*0.35,0,Math.PI*2); ctx.fill();
+  }
+
+  // draw snake
+  for(let i=snake.length-1;i>=0;i--){
+    const s = snake[i];
+    const px = s.x*cellSize, py = s.y*cellSize;
+
+    // body
+    ctx.fillStyle = i===0 ? '#22c55e' : 'rgba(34,197,94,0.78)';
+    roundRect(ctx, px+2, py+2, cellSize-4, cellSize-4, 6);
+    ctx.fill();
+
+    // subtle head eye
+    if(i===0){
+      ctx.fillStyle = '#062814';
+      const eyeX = px + (dir.x>0? cellSize*0.65 : dir.x<0? cellSize*0.35 : cellSize*0.5) - 3;
+      const eyeY = py + (dir.y>0? cellSize*0.65 : dir.y<0? cellSize*0.35 : cellSize*0.38) - 3;
+      ctx.beginPath(); ctx.arc(eyeX, eyeY, Math.max(2, cellSize*0.06), 0, Math.PI*2); ctx.fill();
+    }
+  }
+}
+
+function roundRect(ctx,x,y,w,h,r){ if(w<2*r) r=w/2; if(h<2*r) r=h/2; ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+// --- Input handling ---
+window.addEventListener('keydown', e=>{
+  const key = e.key.toLowerCase();
+  if(key==='arrowup' || key==='w') { if(dir.y!==1) nextDir = {x:0,y:-1}; }
+  if(key==='arrowdown' || key==='s') { if(dir.y!==-1) nextDir = {x:0,y:1}; }
+  if(key==='arrowleft' || key==='a') { if(dir.x!==1) nextDir = {x:-1,y:0}; }
+  if(key==='arrowright' || key==='d') { if(dir.x!==-1) nextDir = {x:1,y:0}; }
+
+  // space to pause
+  if(e.key===' '){ e.preventDefault(); toggleRunning(); }
+});
+
+// on-screen control clicks (basic)
+document.querySelectorAll('.controls .kbd').forEach(k => {
+  k.addEventListener('click', ()=>{
+    const t = k.textContent.trim();
+    if(t==='↑') nextDir={x:0,y:-1};
+    if(t==='↓') nextDir={x:0,y:1};
+    if(t==='←') nextDir={x:-1,y:0};
+    if(t==='→') nextDir={x:1,y:0};
+  });
+});
+
+// buttons
+startBtn.addEventListener('click', ()=>{ toggleRunning(); });
+resetBtn.addEventListener('click', ()=>{ running=false; clearInterval(tickInterval); startBtn.textContent='Start'; resetGame(); draw(); });
+
+speedRange.addEventListener('input', ()=>{ speed = parseInt(speedRange.value); if(running){ clearInterval(tickInterval); tickInterval = setInterval(gameTick, Math.max(30, 250 - speed*10)); } });
+
+gridSizeSelect.addEventListener('change', ()=>{ resetGame(); draw(); });
+
+function toggleRunning(){
+  if(!running){ running=true; startBtn.textContent='Pause'; tickInterval = setInterval(gameTick, Math.max(30, 250 - speed*10)); }
+  else { running=false; startBtn.textContent='Start'; clearInterval(tickInterval); }
+}
+
+// init
+resetGame(); draw();
+
+</script>
+</body>
+</html>
